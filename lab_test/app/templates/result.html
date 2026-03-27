@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Health Report - Lab Test AI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.8em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        /* Overall Status Banner */
+        .status-banner {
+            padding: 25px;
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: 600;
+            color: white;
+        }
+
+        .status-banner.normal {
+            background: #4caf50;
+        }
+
+        .status-banner.warning {
+            background: #ff9800;
+        }
+
+        .status-banner.danger {
+            background: #f44336;
+        }
+
+        .status-banner.attention {
+            background: #ff9800;
+        }
+
+        .status-banner.concern {
+            background: #ff5722;
+        }
+
+        /* Patient Info */
+        .patient-info {
+            background: #f8f9ff;
+            padding: 25px 30px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .patient-info h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .info-item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .info-item .label {
+            font-size: 0.85em;
+            color: #666;
+            text-transform: uppercase;
+        }
+
+        .info-item .value {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #333;
+            margin-top: 5px;
+        }
+
+        /* Page Analysis Section - NEW STYLE */
+        .page-analysis-section {
+            padding: 30px;
+            background: white;
+        }
+
+        .page-card {
+            background: #f8f9ff;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-left: 5px solid #667eea;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .page-card.normal {
+            border-left-color: #4caf50;
+        }
+
+        .page-card.attention {
+            border-left-color: #ff9800;
+        }
+
+        .page-card.concern {
+            border-left-color: #ff5722;
+        }
+
+        .page-card.danger {
+            border-left-color: #f44336;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .page-number {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.2em;
+        }
+
+        .page-title {
+            font-size: 1.3em;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .page-summary {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #e0e0e0;
+            line-height: 1.8;
+            color: #555;
+            white-space: pre-line;
+        }
+
+        /* Test Explanation Cards */
+        .explanation-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s;
+        }
+
+        .explanation-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .explanation-card.normal {
+            border-color: #4caf50;
+            background: #f1f8e9;
+        }
+
+        .explanation-card.warning {
+            border-color: #ff9800;
+            background: #fff8e1;
+        }
+
+        .explanation-card.danger {
+            border-color: #f44336;
+            background: #ffebee;
+        }
+
+        .test-header-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .test-title {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .test-value-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 700;
+            font-size: 1.1em;
+        }
+
+        .reference-line {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 15px;
+        }
+
+        .simple-explanation {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .simple-explanation h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1em;
+        }
+
+        .simple-explanation p {
+            color: #555;
+            line-height: 1.8;
+            font-size: 1.05em;
+        }
+
+        .what-this-means {
+            background: #f0f4ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .what-this-means h4 {
+            color: #667eea;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .what-this-means p {
+            color: #555;
+            line-height: 1.7;
+            font-size: 1em;
+        }
+
+        .action-steps {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #4caf50;
+        }
+
+        .action-steps h4 {
+            color: #2e7d32;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .action-steps ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .action-steps li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .action-steps li::before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: #4caf50;
+            font-weight: bold;
+        }
+
+        /* Clinical Context Box */
+        .clinical-context-box {
+            background: #fff8e1;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            border: 2px solid #ffcc02;
+        }
+
+        .clinical-context-box h4 {
+            color: #f57c00;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .clinical-context-box p {
+            color: #555;
+            line-height: 1.8;
+            font-size: 1em;
+        }
+
+        /* Risk Assessment Badge */
+        .risk-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .risk-badge.normal {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .risk-badge.attention {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        .risk-badge.concern {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        /* Overall Assessment Section */
+        .overall-assessment {
+            padding: 30px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+        }
+
+        .assessment-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .assessment-title {
+            font-size: 1.4em;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .assessment-content {
+            color: #555;
+            line-height: 1.9;
+            font-size: 1.1em;
+            white-space: pre-line;
+        }
+
+        /* Action Box */
+        .action-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            margin: 20px 30px;
+            border-radius: 15px;
+        }
+
+        .action-box h3 {
+            margin-bottom: 15px;
+            font-size: 1.2em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .action-box p {
+            line-height: 1.7;
+            opacity: 0.95;
+            font-size: 1.05em;
+        }
+
+        .recommendation-list {
+            list-style: none;
+            margin-top: 15px;
+        }
+
+        .recommendation-list li {
+            padding: 10px 0;
+            padding-left: 30px;
+            position: relative;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .recommendation-list li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+        }
+
+        /* Buttons */
+        .button-group {
+            display: flex;
+            gap: 15px;
+            padding: 0 30px 30px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 15px 25px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #666;
+            border: 2px solid #ddd;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+
+        /* Summary Stats */
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            padding: 20px 30px;
+            background: #f8f9ff;
+        }
+
+        .stat-box {
+            text-align: center;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 600px) {
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .summary-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .test-header-line {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>📋 Your Health Analysis</h1>
+            <p>Complete Laboratory Test Analysis</p>
+        </div>
+
+        <!-- Overall Status -->
+        <div class="status-banner {{ overall_status|default:'normal' }}">
+            {% if overall_status == 'normal' %}
+                ✅ All Clear! Your results look good.
+            {% elif overall_status == 'attention' %}
+                ⚠️ Mild Attention Needed - One value to watch
+            {% elif overall_status == 'concern' %}
+                🔶 Multiple Values Need Attention
+            {% elif overall_status == 'danger' %}
+                🚨 Please Consult a Doctor Soon
+            {% else %}
+                📊 Analysis Complete
+            {% endif %}
+        </div>
+
+        <!-- Patient Info -->
+        <div class="patient-info">
+            <h3>👤 Patient Information</h3>
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="label">Name</div>
+                    <div class="value">{{ patient.name|default:"Not provided" }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="label">Age</div>
+                    <div class="value">{{ patient.age|default:"--" }} years</div>
+                </div>
+                <div class="info-item">
+                    <div class="label">Gender</div>
+                    <div class="value">{{ patient.gender|default:"--" }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="label">Report Date</div>
+                    <div class="value">{{ report.date|date:"M d, Y"|default:"--" }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary Stats -->
+        <div class="summary-stats">
+            <div class="stat-box">
+                <div class="stat-number">{{ summary.total_tests|default:"0" }}</div>
+                <div class="stat-label">Tests Analyzed</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number" style="color: {% if summary.abnormal_count > 0 %}#f44336{% else %}#4caf50{% endif %};">
+                    {{ summary.abnormal_count|default:"0" }}
+                </div>
+                <div class="stat-label">Need Attention</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-number" style="color: {% if summary.categories_at_risk > 0 %}#f44336{% else %}#4caf50{% endif %};">
+                    {{ summary.categories_at_risk|default:"0" }}
+                </div>
+                <div class="stat-label">Risk Areas</div>
+            </div>
+        </div>
+
+        <!-- Page-by-Page Analysis - NEW SECTION -->
+        {% if page_analyses %}
+        <div class="page-analysis-section">
+            <h2 style="font-size: 1.4em; color: #333; margin-bottom: 25px; display: flex; align-items: center; gap: 10px;">
+                📄 Detailed Page Analysis
+            </h2>
+
+            {% for page in page_analyses %}
+            <div class="page-card {{ page.risk_assessment.level|default:'normal' }}">
+                <!-- Page Header -->
+                <div class="page-header">
+                    <div class="page-number">{{ page.page_number }}</div>
+                    <div class="page-title">{{ page.heading|default:"Lab Report Page" }}</div>
+                    <span class="risk-badge {{ page.risk_assessment.level|default:'normal' }}">
+                        {{ page.risk_assessment.level|default:"Normal"|title }}
+                    </span>
+                </div>
+
+                <!-- Page Summary -->
+                {% if page.summary %}
+                <div class="page-summary">
+                    {{ page.summary|linebreaks }}
+                </div>
+                {% endif %}
+
+                <!-- Detailed Analysis for Each Test -->
+                {% if page.detailed_analysis %}
+                    {% for test in page.detailed_analysis %}
+                    <div class="explanation-card {{ test.status|default:'normal' }}">
+                        <!-- Test Header -->
+                        <div class="test-header-line">
+                            <div class="test-title">
+                                🔬 {{ test.test_name }}
+                                {% if test.status == 'normal' %}✅
+                                {% elif test.status == 'high' %}📈
+                                {% elif test.status == 'low' %}📉
+                                {% else %}⚠️{% endif %}
+                            </div>
+                            <div class="test-value-box">
+                                {{ test.value }} {{ test.unit }}
+                            </div>
+                        </div>
+
+                        <!-- Reference Range -->
+                        {% if test.reference_range %}
+                        <div class="reference-line">
+                            Reference Range: {{ test.reference_range }}
+                        </div>
+                        {% endif %}
+
+                        <!-- Simple Explanation -->
+                        {% if test.interpretation %}
+                        <div class="simple-explanation">
+                            <h4>💡 What This Means</h4>
+                            <p>{{ test.interpretation.patient_friendly }}</p>
+                            
+                            {% if test.interpretation.what_this_means %}
+                            <div class="what-this-means" style="margin-top: 15px;">
+                                <h4>🔍 Detailed Explanation</h4>
+                                <p>{{ test.interpretation.what_this_means|linebreaks }}</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+
+                        <!-- Next Steps / Action Items -->
+                        {% if test.next_steps %}
+                        <div class="action-steps">
+                            <h4>✅ What You Should Do</h4>
+                            <ul>
+                                {% for step in test.next_steps %}
+                                <li>{{ step }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        {% endif %}
+
+                        <!-- Clinical Significance (if abnormal) -->
+                        {% if test.status != 'normal' and test.clinical_significance %}
+                        <div class="clinical-context-box" style="margin-top: 15px;">
+                            <h4>⚕️ Clinical Context</h4>
+                            {% if test.clinical_significance.reassurance %}
+                            <p><strong>Reassurance:</strong> {{ test.clinical_significance.reassurance }}</p>
+                            {% endif %}
+                            {% if test.clinical_significance.common_causes %}
+                            <p style="margin-top: 10px;"><strong>Common Causes:</strong> {{ test.clinical_significance.common_causes|join:", " }}</p>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                {% endif %}
+
+                <!-- Clinical Context for Page -->
+                {% if page.clinical_context %}
+                <div class="clinical-context-box">
+                    <h4>🔬 Page Clinical Context</h4>
+                    <p>{{ page.clinical_context }}</p>
+                </div>
+                {% endif %}
+
+                <!-- Page Recommendations -->
+                {% if page.recommendations %}
+                <div class="action-steps" style="margin-top: 20px;">
+                    <h4>📋 Recommendations for This Page</h4>
+                    <ul>
+                        {% for rec in page.recommendations %}
+                            {% if rec.action %}
+                            <li><strong>{{ rec.action }}</strong> - {{ rec.rationale }} ({{ rec.timeline }})</li>
+                            {% else %}
+                            <li>{{ rec }}</li>
+                            {% endif %}
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Overall Assessment -->
+        {% if overall_summary %}
+        <div class="overall-assessment">
+            <div class="assessment-card">
+                <div class="assessment-title">
+                    📊 Overall Assessment
+                </div>
+                <div class="assessment-content">
+                    {{ overall_summary|linebreaks }}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Action Recommendation -->
+        <div class="action-box">
+            <h3>💡 What Should You Do?</h3>
+            <p>{{ recommendation|default:"Maintain your healthy lifestyle with balanced nutrition, regular exercise, and adequate sleep." }}</p>
+            
+            {% if recommendations %}
+            <ul class="recommendation-list">
+                {% for rec in recommendations %}
+                <li>{{ rec }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+
+        <!-- Buttons -->
+        <div class="button-group">
+            <a href="/" class="btn btn-secondary">← New Report</a>
+            <a href="/history/" class="btn btn-primary">📋 View History</a>
+        </div>
+    </div>
+</body>
+</html>

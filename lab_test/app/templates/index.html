@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab Test AI - Smart Health Analysis</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 1000px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .steps {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+            gap: 20px;
+        }
+
+        .step {
+            padding: 10px 20px;
+            border-radius: 20px;
+            background: #e0e0e0;
+            color: #666;
+            font-weight: 600;
+        }
+
+        .step.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        /* Upload Section */
+        .upload-section {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 50px;
+            text-align: center;
+            background: #f8f9ff;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        .upload-section:hover {
+            background: #e8ecff;
+            border-color: #764ba2;
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 70px;
+            margin-bottom: 15px;
+        }
+
+        .upload-text {
+            color: #333;
+            font-size: 1.3em;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .upload-hint {
+            color: #888;
+            font-size: 0.95em;
+        }
+
+        #file-input {
+            display: none;
+        }
+
+        /* Processing Animation */
+        .processing {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .processing.show {
+            display: block;
+        }
+
+        .processing-spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Extracted Info Section */
+        .extracted-info {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .extracted-info.show {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+
+        .section-title .icon {
+            font-size: 1.5em;
+        }
+
+        /* Patient Info Grid */
+        .patient-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .info-card {
+            background: #f8f9ff;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 15px;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .info-card.detected {
+            border-color: #4caf50;
+            background: #f1f8e9;
+        }
+
+        .info-card.missing {
+            border-color: #ff9800;
+            background: #fff8e1;
+        }
+
+        .info-card .label {
+            font-size: 0.85em;
+            color: #666;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .info-card .value {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .info-card input, .info-card select {
+            width: 100%;
+            padding: 8px;
+            border: 2px solid #667eea;
+            border-radius: 6px;
+            font-size: 1.1em;
+            margin-top: 5px;
+        }
+
+        .info-card .status-icon {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 1.2em;
+        }
+
+        /* Report Structure Info */
+        .report-structure {
+            background: #f5f5f5;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .structure-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        .pages-badge {
+            background: #667eea;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+
+        .detected-headings {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .heading-tag {
+            background: white;
+            border: 2px solid #ddd;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            color: #555;
+        }
+
+        .heading-tag.found {
+            border-color: #4caf50;
+            color: #2e7d32;
+            background: #e8f5e9;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            position: sticky;
+            bottom: 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.1);
+        }
+
+        .btn {
+            flex: 1;
+            padding: 18px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #666;
+            border: 2px solid #ddd;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Error Message */
+        .error-message {
+            background: #ffebee;
+            border: 2px solid #f44336;
+            color: #c62828;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        /* Confidence Indicators */
+        .confidence-badge {
+            margin-left: auto;
+            background: rgba(255,255,255,0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+        }
+
+        /* Lab Values Preview */
+        .lab-values-preview {
+            background: #f8f9ff;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .lab-values-preview h4 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .values-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .value-item {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+            text-align: center;
+        }
+
+        .value-name {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .value-number {
+            font-size: 1.4em;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        @media (max-width: 600px) {
+            .patient-info-grid {
+                grid-template-columns: 1fr;
+            }
+            .action-buttons {
+                flex-direction: column;
+            }
+            .values-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔬 Lab Test AI Assistant</h1>
+            <p>Upload your lab report - We'll extract and analyze your health data</p>
+        </div>
+
+        <div class="steps">
+            <div class="step active" id="step1">1. Upload</div>
+            <div class="step" id="step2">2. Extract Info</div>
+            <div class="step" id="step3">3. View Report</div>
+        </div>
+
+        <!-- STEP 1: Upload -->
+        <div id="upload-step">
+            <div class="upload-section" id="drop-zone">
+                <div class="upload-icon">📄</div>
+                <div class="upload-text">Drop your lab report here</div>
+                <div class="upload-hint">PDF or Images • Multi-page supported • Auto-detects key values</div>
+            </div>
+            <input type="file" id="file-input" name="lab_report" accept=".pdf,.jpg,.jpeg,.png" multiple>
+            
+            <div class="processing" id="processing-extract">
+                <div class="processing-spinner"></div>
+                <p>🔍 Extracting information from your report...</p>
+                <p style="color: #888; font-size: 0.9em;">Reading pages • Detecting patient details • Finding sections</p>
+            </div>
+
+            <div class="error-message" id="error-message">
+                <p id="error-text"></p>
+                <button class="btn btn-secondary" onclick="resetUpload()" style="margin-top: 15px;">Try Again</button>
+            </div>
+        </div>
+
+        <!-- STEP 2: Review Extracted Info -->
+        <div class="extracted-info" id="extracted-info">
+            <form id="info-form">
+                <!-- Patient Information -->
+                <div class="section-title">
+                    <span class="icon">👤</span>
+                    <span>Patient Information</span>
+                    <span class="confidence-badge" id="extract-confidence">Extracted</span>
+                </div>
+
+                <div class="patient-info-grid" id="patient-grid">
+                    <!-- Populated by JS -->
+                </div>
+
+                <!-- Detected Lab Values Preview -->
+                <div class="lab-values-preview" id="lab-values-preview" style="display: none;">
+                    <h4>🔬 Detected Lab Values</h4>
+                    <div class="values-grid" id="values-grid">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Report Structure Detected -->
+                <div class="report-structure">
+                    <div class="structure-header">
+                        <span>📑</span>
+                        <span>Report Structure Detected</span>
+                        <span class="pages-badge" id="pages-count">1 Page</span>
+                    </div>
+                    <div class="detected-headings" id="detected-headings">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <button type="button" class="btn btn-secondary" onclick="resetUpload()">
+                        📁 Upload Different
+                    </button>
+                    <button type="button" class="btn btn-primary" id="analyze-btn" onclick="startAnalysis()">
+                        🔍 Analyze Report
+                    </button>
+                </div>
+            </form>
+
+            <!-- Processing Indicator (Hidden initially) -->
+            <div class="processing" id="processing-analysis" style="margin-top: 30px;">
+                <div class="processing-spinner"></div>
+                <p>🧠 Analyzing your health data...</p>
+                <p style="color: #888; font-size: 0.9em;">Processing with AI • Comparing with health databases • Generating insights</p>
+            </div>
+        </div>
+    </div>
+
+<script>
+    // ================= CSRF =================
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    // ================= GLOBAL STATE =================
+    let extractedDataGlobal = null;
+
+    // ================= ELEMENTS =================
+    const dropZone = document.getElementById('drop-zone');
+    const fileInput = document.getElementById('file-input');
+    const processingExtract = document.getElementById('processing-extract');
+    const uploadStep = document.getElementById('upload-step');
+    const extractedInfo = document.getElementById('extracted-info');
+    const processingAnalysis = document.getElementById('processing-analysis');
+    const analyzeBtn = document.getElementById('analyze-btn');
+
+    // ================= DRAG & DROP =================
+    dropZone.addEventListener('click', () => fileInput.click());
+
+    dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.style.background = '#e8ecff';
+    });
+
+    dropZone.addEventListener('dragleave', () => {
+        dropZone.style.background = '#f8f9ff';
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.style.background = '#f8f9ff';
+        const files = e.dataTransfer.files;
+        if (files.length > 0) handleFiles(files);
+    });
+
+    fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) handleFiles(e.target.files);
+    });
+
+    // ================= STEP 1: UPLOAD =================
+    function handleFiles(files) {
+        dropZone.style.display = 'none';
+        processingExtract.classList.add('show');
+
+        const formData = new FormData();
+        formData.append('lab_report', files[0]);
+
+        fetch('/api/extract/', {
+            method: 'POST',
+            body: formData,
+            headers: { 'X-CSRFToken': getCookie('csrftoken') }
+        })
+        .then(response => response.json())
+        .then(data => {
+            processingExtract.classList.remove('show');
+
+            if (data.success) {
+                console.log("✅ Extraction Result:", data);
+                extractedDataGlobal = data;
+                populateExtractedData(data);
+                showExtractedStep();
+            } else {
+                showError(data.error || 'Could not read report');
+            }
+        })
+        .catch(error => {
+            processingExtract.classList.remove('show');
+            showError('Upload failed: ' + error.message);
+        });
+    }
+
+    // ================= STEP 1 UI =================
+    function populateExtractedData(data) {
+        const patient = data.patient || {};
+        const structure = data.structure || {};
+        const labValues = data.lab_values || {};
+
+        // Patient fields
+        const patientFields = [
+            { key: 'name', label: 'Patient Name', type: 'text', icon: '👤' },
+            { key: 'age', label: 'Age', type: 'number', icon: '🎂' },
+            { key: 'gender', label: 'Gender', type: 'select', options: ['Male', 'Female', 'Other'], icon: '⚧' },
+            { key: 'report_date', label: 'Report Date', type: 'date', icon: '📅' }
+        ];
+
+        const patientGrid = document.getElementById('patient-grid');
+        patientGrid.innerHTML = '';
+
+        patientFields.forEach(field => {
+            const val = patient[field.key];
+            const isDetected = val && val.value;
+
+            const card = document.createElement('div');
+            card.className = `info-card ${isDetected ? 'detected' : 'missing'}`;
+
+            let inputHtml;
+            if (field.type === 'select') {
+                inputHtml = `<select name="${field.key}" style="width: 100%; padding: 8px; border: 2px solid #667eea; border-radius: 6px; font-size: 1.1em; margin-top: 5px;">
+                    <option value="">Select</option>
+                    ${field.options.map(o => `<option value="${o}" ${val?.value === o ? 'selected' : ''}>${o}</option>`).join('')}
+                </select>`;
+            } else {
+                inputHtml = `<input type="${field.type}" name="${field.key}" value="${isDetected ? val.value : ''}" style="width: 100%; padding: 8px; border: 2px solid #667eea; border-radius: 6px; font-size: 1.1em; margin-top: 5px;">`;
+            }
+
+            card.innerHTML = `
+                <div class="status-icon">${isDetected ? '✅' : '⚠️'}</div>
+                <div class="label">${field.icon} ${field.label}</div>
+                <div class="value" style="margin-bottom: 5px;">${isDetected ? val.value : 'Not detected'}</div>
+                ${inputHtml}
+            `;
+
+            patientGrid.appendChild(card);
+        });
+
+        // Lab values preview
+        const valuesGrid = document.getElementById('values-grid');
+        valuesGrid.innerHTML = '';
+        const hasValues = Object.keys(labValues).length > 0;
+        
+        if (hasValues) {
+            document.getElementById('lab-values-preview').style.display = 'block';
+            Object.entries(labValues).forEach(([key, value]) => {
+                const div = document.createElement('div');
+                div.className = 'value-item';
+                div.innerHTML = `
+                    <div class="value-name">${key.replace(/_/g, ' ').toUpperCase()}</div>
+                    <div class="value-number">${value}</div>
+                `;
+                valuesGrid.appendChild(div);
+            });
+        }
+
+        // Report structure
+        document.getElementById('pages-count').textContent = `${structure.pages || 1} Page(s)`;
+        document.getElementById('extract-confidence').textContent = `${Object.keys(patient).length * 25}% Extracted`;
+
+        // Headings
+        const headingsContainer = document.getElementById('detected-headings');
+        headingsContainer.innerHTML = '';
+        (structure.headings || []).forEach(heading => {
+            const tag = document.createElement('span');
+            tag.className = 'heading-tag found';
+            tag.textContent = heading;
+            headingsContainer.appendChild(tag);
+        });
+    }
+
+    function showExtractedStep() {
+        uploadStep.style.display = 'none';
+        extractedInfo.classList.add('show');
+        document.getElementById('step1').classList.remove('active');
+        document.getElementById('step2').classList.add('active');
+    }
+
+    // ================= STEP 2: ANALYZE & REDIRECT =================
+    function startAnalysis() {
+        if (!extractedDataGlobal) {
+            showError("No extracted data found!");
+            return;
+        }
+
+        // Get updated patient data from form
+        const formData = new FormData(document.getElementById('info-form'));
+        const patientData = {};
+        formData.forEach((value, key) => {
+            patientData[key] = value;
+        });
+
+        // Validate required fields
+        if (!patientData.name || !patientData.age || !patientData.gender) {
+            alert("Please fill in patient name, age, and gender before analyzing.");
+            return;
+        }
+
+        // Show processing
+        analyzeBtn.disabled = true;
+        analyzeBtn.innerHTML = '⏳ Analyzing...';
+        processingAnalysis.classList.add('show');
+
+        // Prepare data for backend
+        const requestData = {
+            patient: patientData,
+            values: extractedDataGlobal.lab_values || {},
+            page_details: extractedDataGlobal.structure?.page_details || []
+        };
+
+        console.log("🚀 Sending to analyze:", requestData);
+
+        // Call analyze API
+        fetch('/api/analyze/', {
+            method: 'POST',
+            body: JSON.stringify(requestData),
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            console.log("📊 Analysis Result:", data);
+
+            if (data.success) {
+                // SAVE TO DATABASE THEN REDIRECT TO RESULT.HTML
+                saveAndRedirect(data, patientData);
+            } else {
+                showAnalysisError(data.error || 'Analysis failed');
+            }
+        })
+        .catch(error => {
+            console.error("Analysis error:", error);
+            showAnalysisError('Analysis failed: ' + error.message);
+        });
+    }
+
+    // ================= SAVE & REDIRECT TO RESULT.HTML =================
+    function saveAndRedirect(analysisData, patientData) {
+        // Combine all data for saving
+        const saveData = {
+            patient: patientData,
+            values: extractedDataGlobal.lab_values || {},
+            page_analyses: analysisData.page_analyses || [],
+            overall_summary: analysisData.overall_summary || '',
+            ml_predictions: analysisData.ml_predictions || null
+        };
+
+        console.log("💾 Saving report:", saveData);
+
+        // Save to database via API
+        fetch('/api/save-report/', {
+            method: 'POST',
+            body: JSON.stringify(saveData),
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            }
+        })
+        .then(response => response.json())
+        .then(saveResult => {
+            if (saveResult.success && saveResult.report_id) {
+                // ✅ SUCCESS - Redirect to result.html (report_detail view)
+                console.log("✅ Report saved, redirecting to report detail...");
+                window.location.href = `/report/${saveResult.report_id}/`;
+            } else {
+                showAnalysisError(saveResult.error || 'Failed to save report');
+            }
+        })
+        .catch(error => {
+            console.error("Save error:", error);
+            showAnalysisError('Failed to save report: ' + error.message);
+        });
+    }
+
+    function showAnalysisError(message) {
+        analyzeBtn.disabled = false;
+        analyzeBtn.innerHTML = '🔍 Analyze Report';
+        processingAnalysis.classList.remove('show');
+        alert(message);
+    }
+
+    // ================= UTIL =================
+    function showError(message) {
+        const errorDiv = document.getElementById('error-message');
+        const errorText = document.getElementById('error-text');
+        errorText.textContent = message;
+        errorDiv.classList.add('show');
+        processingExtract.classList.remove('show');
+        dropZone.style.display = 'block';
+    }
+
+    function resetUpload() {
+        location.reload();
+    }
+</script>
+</body>
+</html>
